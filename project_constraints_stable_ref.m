@@ -55,7 +55,7 @@ for j = 1:num_obs
 
     % 检查是否有动态预测轨迹
     % 假设结构: obs.prediction.trajectory (3 x M) -> [x; y; theta]
-    is_dynamic = isfield(obs, 'prediction');
+    is_dynamic = isfield(obs, 'prediction') && ~isempty(obs.prediction);
 
     % ==========================================
     % 内层循环：遍历时间步 (逐点处理，非矩阵化)
