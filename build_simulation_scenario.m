@@ -34,7 +34,7 @@ function [scenario, constraints, x0] = build_simulation_scenario(dt, N)
     % 位置: x=80, y=-4, v=0 m/s
     obs3 = struct('x', 80.0, 'y', -4.0, 'length', 4.5, 'width', 2.0, 'theta', 0.0, 'vx', 0.0, 'vy', 0.0);
     
-    raw_obs_list = [obs1, obs2, obs3];
+    raw_obs_list = [obs1];
     
     % 自车尺寸 (用于膨胀障碍物)
     ego_size.length = 4.5;

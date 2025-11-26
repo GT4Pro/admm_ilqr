@@ -60,7 +60,7 @@ options.ilqr_tol = 1e-1;        % iLQR 收敛容差
 [scenario, constraints, x0] = build_simulation_scenario(dt, N);
 
 % 3. Generate candidate goals
-candidates = generate_candidates(x0, scenario, constraints, N, dt);
+candidates = generate_candidates_structured(x0, scenario, constraints, N, dt);
 fprintf('Generated %d candidate trajectories.\n', length(candidates));
 
 % 4. Multi-branch ADMM-iLQR
@@ -77,12 +77,12 @@ for i = 1:length(candidates) % 调试时用 for
     results(i).cand = candidates(i);
 
 
-    % plot_ilqr_iter = false;
-    % fig_plot = figure('Name', 'iLQR iteration history', 'NumberTitle', 'off');
-    % if exist('fig_plot','var')
-    %     plot_iteration(fig_plot, dt, debug_info, constraints, candidates(i).x_ref, plot_ilqr_iter, scenario.ego_size);
-    % end
-    plot_results(X_opt, U_opt, candidates(i).x_ref, dt, candidates(i).id, constraints);
+    plot_ilqr_iter = false;
+    fig_plot = figure('Name', 'iLQR iteration history', 'NumberTitle', 'off');
+    if exist('fig_plot','var')
+        plot_iteration(fig_plot, dt, debug_info, constraints, candidates(i).x_ref, plot_ilqr_iter, scenario.ego_size);
+    end
+    % plot_results(X_opt, U_opt, candidates(i).x_ref, dt, candidates(i).id, constraints);
 
 end
 
