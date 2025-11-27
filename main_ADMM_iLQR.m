@@ -10,14 +10,14 @@ total_time = 8.0;   % total simulation time (s)
 N = floor(total_time / dt);
 
 % Weights
-weights.q_pos_x = 0.0;    % position x penalty
+weights.q_pos_x = 0.1;    % position x penalty
 weights.q_pos_y = 0.2;    % position y penalty
-weights.q_vel = 1.0;    % velocity penalty
+weights.q_vel = 0.0;    % velocity penalty
 weights.r_acc = 0.5;    % acceleration penalty
 weights.r_steer = 50.0; % steering penalty
-weights.q_pos_x_term = 0.0; % X position terminal penalty
+weights.q_pos_x_term = 0.1; % X position terminal penalty
 weights.q_pos_y_term = 50.0; % Y position terminal penalty
-weights.q_vel_term = 10.0;  % velocity terminal penalty
+weights.q_vel_term = 0.0;  % velocity terminal penalty
 weights.r_delta_acc = 10.0;
 weights.r_delta_steer = 10.0;
 
@@ -82,7 +82,7 @@ for i = 1:length(candidates) % 调试时用 for
     if exist('fig_plot','var')
         plot_iteration(fig_plot, dt, debug_info, constraints, candidates(i).x_ref, plot_ilqr_iter, scenario.ego_size);
     end
-    % plot_results(X_opt, U_opt, candidates(i).x_ref, dt, candidates(i).id, constraints);
+    plot_results(X_opt, U_opt, candidates(i).x_ref, dt, candidates(i).id, constraints);
 
 end
 

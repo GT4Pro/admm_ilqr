@@ -135,32 +135,32 @@ for j = 1:num_obs
         end
 
         %% 绘图调试用 (严格保留你的代码结构)
-        % figure('Position', [100, 100, 1200, 600]); hold on; axis equal; 
-        % plot(pt_global(1), pt_global(2), 'rx', 'MarkerSize', 10, 'LineWidth', 2, 'DisplayName', 'Colliding Point');
+        figure('Position', [100, 100, 1200, 600]); hold on; axis equal; 
+        plot(pt_global(1), pt_global(2), 'rx', 'MarkerSize', 10, 'LineWidth', 2, 'DisplayName', 'Colliding Point');
         % 定义单位圆用于变换
-        % theta_circle = linspace(0, 2*pi, 100);
-        % circle_x = cos(theta_circle);
-        % circle_y = sin(theta_circle);
-        % % --- 椭圆变换逻辑 ---
-        % % 1. 缩放
-        % scale_x = obs.a * circle_x;
-        % scale_y = obs.b * circle_y;
-        % % 2. 旋转 (使用当前时刻的 curr_theta)
-        % R_draw = [cos(curr_theta), -sin(curr_theta);
-        %     sin(curr_theta),  cos(curr_theta)];
-        % rotated_points = R_draw * [scale_x; scale_y];
-        % % 3. 平移 (使用当前时刻的 curr_x, curr_y)
-        % final_x = rotated_points(1, :) + curr_x;
-        % final_y = rotated_points(2, :) + curr_y;
-        % % 4. 绘图
-        % plot(final_x, final_y, 'r-', 'LineWidth', 1, 'DisplayName', 'Obstacle');
-        % % 画中心点
-        % plot(curr_x, curr_y, 'r+',  'MarkerSize', 10, 'LineWidth', 2, 'HandleVisibility', 'off');
-        % plot(x_traj(1, :), x_traj(2, :), 'b-', 'DisplayName', 'Trajectory');
-        % plot(y_x(1, :), y_x(2, :), 'g--', 'DisplayName', 'y\_x Points');
-        % plot(init_traj(1, :), init_traj(2, :), 'k:', 'DisplayName', 'Reference Traj');
-        % xlim([curr_x - obs.a*2, curr_x + obs.a*2]);
-        % ylim([curr_y - obs.b*2, curr_y + obs.b*2]);
+        theta_circle = linspace(0, 2*pi, 100);
+        circle_x = cos(theta_circle);
+        circle_y = sin(theta_circle);
+        % --- 椭圆变换逻辑 ---
+        % 1. 缩放
+        scale_x = obs.a * circle_x;
+        scale_y = obs.b * circle_y;
+        % 2. 旋转 (使用当前时刻的 curr_theta)
+        R_draw = [cos(curr_theta), -sin(curr_theta);
+            sin(curr_theta),  cos(curr_theta)];
+        rotated_points = R_draw * [scale_x; scale_y];
+        % 3. 平移 (使用当前时刻的 curr_x, curr_y)
+        final_x = rotated_points(1, :) + curr_x;
+        final_y = rotated_points(2, :) + curr_y;
+        % 4. 绘图
+        plot(final_x, final_y, 'r-', 'LineWidth', 1, 'DisplayName', 'Obstacle');
+        % 画中心点
+        plot(curr_x, curr_y, 'r+',  'MarkerSize', 10, 'LineWidth', 2, 'HandleVisibility', 'off');
+        plot(x_traj(1, :), x_traj(2, :), 'b-', 'DisplayName', 'Trajectory');
+        plot(y_x(1, :), y_x(2, :), 'g--', 'DisplayName', 'y\_x Points');
+        plot(init_traj(1, :), init_traj(2, :), 'k:', 'DisplayName', 'Reference Traj');
+        xlim([curr_x - obs.a*2, curr_x + obs.a*2]);
+        ylim([curr_y - obs.b*2, curr_y + obs.b*2]);
         %% 结束绘图调试用
 
         % --- 5. 射线-椭圆 解析求交 ---
@@ -214,11 +214,11 @@ for j = 1:num_obs
         total_shift(:, k) = total_shift(:, k) + shift_vec;
 
         %% 碰撞投影后绘图调试用
-        % Q_global = y_x(:, k) + shift_vec;
-        % plot(Q_global(1), Q_global(2), 'go', 'MarkerSize', 10, 'LineWidth', 2, 'DisplayName', 'Projected Point');
-        % legend('Location', 'best');
-        % title(sprintf('Obstacle %d at Time Step %d, ADMM iter %d', j, k, iter_admm));
-        % close all;
+        Q_global = y_x(:, k) + shift_vec;
+        plot(Q_global(1), Q_global(2), 'go', 'MarkerSize', 10, 'LineWidth', 2, 'DisplayName', 'Projected Point');
+        legend('Location', 'best');
+        title(sprintf('Obstacle %d at Time Step %d, ADMM iter %d', j, k, iter_admm));
+        close all;
         %% 结束绘图调试用
 
     end % end k loop
