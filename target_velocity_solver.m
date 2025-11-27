@@ -27,24 +27,30 @@ else
 end
 
 % --- Line 16-22: 计算第一阶段 t1, j1 ---
-if (ac - a0) >= 0
+if (ac - a0) > 0
     t1 = (ac - a0)/jmax;
     j1 = jmax;
-else
+elseif (ac - a0) < 0
     t1 = (ac - a0)/jmin;
     j1 = jmin;
+else
+    t1 = 0;
+    j1 = 0; % no change in acceleration needed
 end
 
 % --- Line 23: 计算 t1 时刻的速度 v1 ---
 v1 = v0 + a0*t1 + 0.5*j1*t1^2;
 
 % --- Line 24-30: 计算第三阶段 t3, j3 ---
-if -ac >= 0
+if -ac > 0
     t3 = -ac/jmax;
     j3 = jmax;
-else
+elseif -ac < 0
     t3 = -ac/jmin;
     j3 = jmin;
+else
+    t3 = 0;
+    j3 = 0; % no change in acceleration needed
 end
 
 % --- Line 31: 计算 t3 阶段的速度变化量 v3_bar ---
