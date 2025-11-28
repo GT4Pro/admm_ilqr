@@ -63,6 +63,14 @@ v2_bar = v_d - v1 - v3_bar;
 % --- Line 33-37: 计算匀加速段时间 t2 ---
 if da == 0
     t2 = 0;
+elseif abs(ac) < 1e-9  % 【修复】增加除零保护
+    % 如果需要加速(da!=0)但物理限制为0(ac=0)，说明无法加速。
+    % 此时检查是否是因“过冲”导致的特殊情况（虽然ac=0，但可能v2_bar反向？）：
+    if (v2_bar * da < 0)
+        t2 = -1; % 强制触发后续的过冲修正逻辑 (Solver logic)
+    else
+        t2 = 0;  % 无法加速，只能保持当前状态 (Best Effort)
+    end
 else
     t2 = v2_bar / ac;
 end

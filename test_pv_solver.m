@@ -1,10 +1,11 @@
 % --- 修正后的验证与绘图脚本 ---
+close all; clear; clc;
 
 % 1. 重新运行计算
-p0 = 0; v0 = 5; a0 = 1; pf = 40;
+p0 = 0; v0 = 8; a0 = 0; pf = 60;
 limits.a_max = 2.0; limits.a_min = -3.0; 
-limits.j_max = 1.0; limits.j_min = -2.0;
-v_max = 15; v_min = -15;
+limits.j_max = 1.0; limits.j_min = -1.0;
+v_max = 15; v_min = 0;
 
 [Pa, Pb, tpb, tc, T_total] = target_position_solver(p0, v0, a0, pf, limits, v_max, v_min);
 
@@ -67,6 +68,13 @@ figure('Name', 'Corrected Trajectory');
 subplot(3,1,1); plot(t_hist, s_hist, 'LineWidth', 1.5); 
 hold on; yline(pf, 'r--', 'Target'); 
 ylabel('Position (m)'); grid on; title(sprintf('Target: %.1fm, Final: %.2fm', pf, s_hist(end)));
+xline(tpb, 'k--', 'Pa');
+if tc > 1e-9
+    xline(tpb+tc, 'k--', 'Cruise');
+end
+if Pb.T3 > 1e-9
+    xline(tpb+tc+Pb.T3, 'r--', 'Pb');
+end
 
 subplot(3,1,2); plot(t_hist, v_hist, 'LineWidth', 1.5); 
 ylabel('Velocity (m/s)'); grid on; 

@@ -2,9 +2,6 @@ function [Pa, Pb, tpb, tc, total_time] = target_position_solver(p0, v0, a0, pf, 
     % 输入: 状态 p0, v0, a0, 目标 pf, 限制 limits, 速度边界 vmax/vmin
     % 输出: Pa (加速段), Pb (减速段), tpb (切换时间点), tc (巡航时间)
     
-    amax = limits.a_max; amin = limits.a_min;
-    jmax = limits.j_max; jmin = limits.j_min;
-    
     % --- Line 3: 计算完全停车轨迹 P ---
     P = target_velocity_solver(v0, a0, 0, limits);
     
@@ -28,23 +25,20 @@ function [Pa, Pb, tpb, tc, total_time] = target_position_solver(p0, v0, a0, pf, 
     Pa = target_velocity_solver(v0, a0, vc, limits);
     
     % --- Line 14: 获取 Pa 终点状态 (pfa, v, a) ---
-    [pfa, ~, ~] = get_state_at_t(v0, a0, p0, Pa, Pa.T3);
+    [pfa, v_actual_cruise, a_end_Pa] = get_state_at_t(v0, a0, p0, Pa, Pa.T3);
     
     % --- Line 15: 计算从 vc 刹停的轨迹 Pb (注意初始速度为 vc, 初始加速度为 0) ---
-    Pb = target_velocity_solver(vc, 0, 0, limits);
+    Pb = target_velocity_solver(v_actual_cruise, 0, 0, limits);
     
     % --- Line 16: 获取 Pb 终点状态 pfb (起始位置是 pfa) ---
-    [pfb, ~, ~] = get_state_at_t(vc, 0, pfa, Pb, Pb.T3);
-    
-    % --- Line 17: 初始化 tc ---
-    tc = 0;
+    [pfb, ~, ~] = get_state_at_t(v_actual_cruise, 0, pfa, Pb, Pb.T3);
     
     % --- Line 18: 判断是否欠冲 (Need Cruise) ---
     % 逻辑: 如果 (最终位置 - 目标) 与 dp 异号，说明还没跑到
     if sign(pfb - pf) * dp <= 0
         % --- Line 19: 计算巡航时间 tc ---
-        if abs(vc) > 1e-9
-            tc = (pf - pfb) / vc;
+        if abs(v_actual_cruise) > 1e-9
+            tc = (pf - pfb) / v_actual_cruise;
         else
             tc = 0;
         end

@@ -48,20 +48,20 @@ function plot_target_velocity_result(P, v0, a0, p0, limits, total_time, dt)
     
     % 1. Position
     subplot(4, 1, 1);
-    plot(time_vec, p_hist, 'LineWidth', 2); grid on;
+    plot(time_vec, p_hist, 'LineWidth', 1); grid on;
     ylabel('Pos (m)');
     xline(P.T3, 'r--', 'T_{end}');
     
     % 2. Velocity
     subplot(4, 1, 2);
-    plot(time_vec, v_hist, 'LineWidth', 2); grid on;
+    plot(time_vec, v_hist, 'LineWidth', 1); grid on;
     ylabel('Vel (m/s)');
     yline(v0, 'g--', 'v_{start}');
     yline(v_hist(end), 'b--', 'v_{end}');
     
     % 3. Acceleration
     subplot(4, 1, 3);
-    plot(time_vec, a_hist, 'LineWidth', 2); grid on;
+    plot(time_vec, a_hist, 'LineWidth', 1); grid on;
     ylabel('Acc (m/s^2)');
     if nargin >= 5
         yline(limits.a_max, 'k:'); yline(limits.a_min, 'k:');
@@ -69,7 +69,7 @@ function plot_target_velocity_result(P, v0, a0, p0, limits, total_time, dt)
     
     % 4. Jerk
     subplot(4, 1, 4);
-    stairs(time_vec, j_hist, 'LineWidth', 2); grid on; % stairs for step function
+    stairs(time_vec, j_hist, 'LineWidth', 1); grid on; % stairs for step function
     ylabel('Jerk (m/s^3)');
     xlabel('Time (s)');
     if nargin >= 5

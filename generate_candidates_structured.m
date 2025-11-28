@@ -67,7 +67,7 @@ for offset = search_offsets
     % plot_target_velocity_result(P_cruise, v0, a0, p0_x, limits, N*dt);
     
     % 生成参考轨迹点
-    traj_cruise = discretize_trajectory(P_cruise, 'velocity', x0, target_y, N, dt);
+    [traj_cruise, acc_cruise] = discretize_trajectory(P_cruise, 'velocity', x0, target_y, N, dt);
     % figure;
     % subplot(2,1,1);
     % plot(traj_cruise(1, :), traj_cruise(2, :), 'LineWidth', 1.0);
@@ -79,7 +79,7 @@ for offset = search_offsets
     
     % 添加候选
     candidates = add_candidate(candidates, cand_id, ...
-        [lat_action, '_Cruise'], traj_cruise, v_desired);
+        [lat_action, '_Cruise'], traj_cruise, acc_cruise, v_desired);
     cand_id = cand_id + 1;
     
     % ===========================================================
@@ -89,40 +89,49 @@ for offset = search_offsets
         % 获取前车信息
         v_lead = lead_obs.vx; % 假设只有纵向速度
         p_lead = lead_obs.x;
-        safe_dist = 10.0 + v0 * 1.5; % 简单的安全距离模型: 固定 + 时距
+        safe_dist = 10.0 + v_lead * 1.5; % 简单的安全距离模型: 固定 + 时距
         
         if v_lead > 1.0
             % --- B1: 前车在动 -> 速度匹配 (Target Velocity) ---
             % 目标: 达到前车速度
             P_follow = target_velocity_solver(v0, a0, v_lead, limits);
-            plot_target_velocity_result(P_follow, v0, a0, p0_x, limits, N*dt);
+            % plot_target_velocity_result(P_follow, v0, a0, p0_x, limits, N*dt);
+            % close all;
             
             % 生成轨迹
-            traj_follow = discretize_trajectory(P_follow, 'velocity', x0, target_y, N, dt);
-            figure;
-            subplot(2,1,1);
-            plot(traj_follow(1, :), traj_follow(2, :), 'LineWidth', 1.0);
-            legend('Cruise Trajectory'); xlabel('X (m)'); ylabel('Y (m)'); axis equal; grid on;
-            subplot(2,1,2);
-            plot(0:dt:dt*N, traj_follow(4, :), 'LineWidth', 1.0);
-            legend('Velocity Profile'); xlabel('Time (s)'); ylabel('Velocity (m/s)'); grid on;
-            close all;
+            [traj_follow, acc_follow] = discretize_trajectory(P_follow, 'velocity', x0, target_y, N, dt);
+            % figure;
+            % subplot(2,1,1);
+            % plot(traj_follow(1, :), traj_follow(2, :), 'LineWidth', 1.0);
+            % legend('Cruise Trajectory'); xlabel('X (m)'); ylabel('Y (m)'); axis equal; grid on;
+            % subplot(2,1,2);
+            % plot(0:dt:dt*N, traj_follow(4, :), 'LineWidth', 1.0);
+            % legend('Velocity Profile'); xlabel('Time (s)'); ylabel('Velocity (m/s)'); grid on;
+            % close all;
             
             % 修正: 速度求解器不保证位置。生成的轨迹可能会撞上。
             % 在这里我们不做截断，保留这个"速度匹配"的意图。
             % 如果最终位置 p > p_lead - safe_dist，后续 ADMM 的 safe cost 会惩罚它。
             
             candidates = add_candidate(candidates, cand_id, ...
-                [lat_action, '_Follow_V'], traj_follow, v_lead);
+                [lat_action, '_Follow_V'], traj_follow, acc_follow, v_lead);
             cand_id = cand_id + 1;
             
         else
             % --- B2: 前车静止 -> 位置停车 (Target Position) ---
             target_pos = p_lead - safe_dist;
             
-            % 如果目标位置已经在身后，说明已经晚了，无法通过正常规划停车
             if target_pos > p0_x
+                % limits.a_max = 0.0; % 只能减速
                 [Pa, Pb, tpb, tc, t_total] = target_position_solver(p0_x, v0, a0, target_pos, limits, v_max, v_min);
+
+                % target_position_results.Pa = Pa;
+                % target_position_results.Pb = Pb;
+                % target_position_results.tpb = tpb;
+                % target_position_results.tc = tc;
+                % target_position_results.T_total = t_total;
+                % plot_target_position_result(target_position_results, p0_x, v0, a0, limits, dt, 15, target_pos);
+                % close all;
                 
                 % 封装位置求解器的输出信息
                 solver_out.Pa = Pa;
@@ -131,18 +140,18 @@ for offset = search_offsets
                 solver_out.tc = tc;
                 
                 % 生成轨迹
-                traj_stop = discretize_trajectory(solver_out, 'position', x0, target_y, N, dt);
-                figure;
-                subplot(2,1,1);
-                plot(traj_stop(1, :), traj_stop(2, :), 'LineWidth', 1.0);
-                legend('Cruise Trajectory'); xlabel('X (m)'); ylabel('Y (m)'); axis equal; grid on;
-                subplot(2,1,2);
-                plot(0:dt:dt*N, traj_stop(4, :), 'LineWidth', 1.0);
-                legend('Velocity Profile'); xlabel('Time (s)'); ylabel('Velocity (m/s)'); grid on;
-                close all;
+                [traj_stop, acc_stop] = discretize_trajectory(solver_out, 'position', x0, target_y, N, dt);
+                % figure;
+                % subplot(2,1,1);
+                % plot(traj_stop(1, :), traj_stop(2, :), 'LineWidth', 1.0);
+                % legend('Cruise Trajectory'); xlabel('X (m)'); ylabel('Y (m)'); axis equal; grid on;
+                % subplot(2,1,2);
+                % plot(0:dt:dt*N, traj_stop(4, :), 'LineWidth', 1.0);
+                % legend('Velocity Profile'); xlabel('Time (s)'); ylabel('Velocity (m/s)'); grid on;
+                % close all;
                 
                 candidates = add_candidate(candidates, cand_id, ...
-                    [lat_action, '_Stop'], traj_stop, 0);
+                    [lat_action, '_Stop'], traj_stop, acc_stop, 0);
                 cand_id = cand_id + 1;
             end
         end
@@ -178,11 +187,12 @@ for i = 1:length(obstacles)
 end
 end
 
-function new_list = add_candidate(list, id, name, traj, v_tgt)
+function new_list = add_candidate(list, id, name, traj, acc, v_tgt)
 c.id = id;
 c.name = name;
 c.x_ref = traj; % [x; y; theta; v] (4xN)
 c.v_target = v_tgt; % 用于 Initial Guess
+c.acc = acc; % 纵向加速度
 
 if isempty(list)
     new_list = c;
@@ -191,10 +201,11 @@ else
 end
 end
 
-function traj = discretize_trajectory(P_struct, mode, x0, target_y, N, dt)
+function [traj, acc] = discretize_trajectory(P_struct, mode, x0, target_y, N, dt)
 % P_struct: 可能是 velocity solver 的 P，也可能是 position solver 的 S
 
 traj = zeros(4, N+1); % [x, y, theta, v]
+acc = zeros(1, N+1);
 
 p0_x = x0(1);
 p0_y = x0(2);
@@ -212,12 +223,12 @@ for k = 1:N+1
     if strcmp(mode, 'velocity')
         % 直接调用现成的 get_state_at_t
         % P_struct 就是 P
-        [p_val, v_val, ~] = get_state_at_t(v0, a0, p0_x, P_struct, t);
+        [p_val, v_val, a_val] = get_state_at_t(v0, a0, p0_x, P_struct, t);
         
     else % mode == 'position'
         % 需要一个 Wrapper 来处理 Pa -> Cruise -> Pb 的拼接
         % P_struct 就是 position solver 输出的结构体 (含 Pa, Pb, tpb, tc)
-        [p_val, v_val, ~] = evaluate_position(P_struct, v0, a0, p0_x, t);
+        [p_val, v_val, a_val] = evaluate_position(P_struct, v0, a0, p0_x, t);
     end
     
     % --- 2. 横向计算 (平滑插值) ---
@@ -244,5 +255,6 @@ for k = 1:N+1
     end
     
     traj(:, k) = [p_val; y_val; theta_val; v_val];
+    acc(k) = a_val;
 end
 end

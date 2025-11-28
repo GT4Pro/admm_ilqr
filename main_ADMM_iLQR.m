@@ -66,41 +66,30 @@ fprintf('Generated %d candidate trajectories.\n', length(candidates));
 % 4. Multi-branch ADMM-iLQR
 
 results = struct();
-% parfor i = 1:length(candidates) % 开启并行
-for i = 1:length(candidates) % 调试时用 for
+tic;
+parfor i = 1:length(candidates) % 开启并行
+    % for i = 1:length(candidates) % 调试时用 for
     fprintf('Optimizing Candidate %d: %s (Target V=%.2f)\n', ...
         candidates(i).id, candidates(i).name, candidates(i).v_target);
-    [X_opt, U_opt, debug_info] = run_admm_ilqr(x0, candidates(i).x_ref, constraints, dt, L, weights, options);
+    [X_opt, U_opt, debug_info] = run_admm_ilqr(x0, candidates(i), constraints, dt, L, weights, options);
     results(i).X = X_opt;
     results(i).U = U_opt;
     results(i).cost = debug_info.cost_history(end);
     results(i).cand = candidates(i);
+    results(i).debug_info = debug_info;
+end
+total_time = toc;
+fprintf('All candidates optimized. Total time: %.4f s\n', total_time);
 
-
+for i = 1:length(results)
+    fprintf('Candidate %d: %s, Final Cost: %.4f\n', ...
+        results(i).cand.id, results(i).cand.name, results(i).cost);
     plot_ilqr_iter = false;
     fig_plot = figure('Name', 'iLQR iteration history', 'NumberTitle', 'off');
     if exist('fig_plot','var')
-        plot_iteration(fig_plot, dt, debug_info, constraints, candidates(i).x_ref, plot_ilqr_iter, scenario.ego_size);
+        plot_iteration(fig_plot, dt, results(i).debug_info, constraints, candidates(i).x_ref, plot_ilqr_iter, scenario.ego_size);
     end
-    plot_results(X_opt, U_opt, candidates(i).x_ref, dt, candidates(i).id, constraints);
+    plot_results(results(i).X, results(i).U, candidates(i).x_ref, dt, candidates(i).id, constraints);
 
+    close all;
 end
-
-
-
-
-
-% tic;
-% [X_opt, U_opt, debug_info] = run_admm_ilqr(x0, x_ref_traj, constraints, dt, L, weights, options);
-% elapsed_time = toc;
-% fprintf('Done. Elapsed time: %.4f s\n', elapsed_time);
-
-% 5. Plot results
-% plot all stored iterations (if any)
-% plot_ilqr_iter = false;
-% fig_plot = figure('Name', 'iLQR iteration history', 'NumberTitle', 'off');
-% if exist('fig_plot','var')
-%     plot_iteration(fig_plot, dt, debug_info, constraints, x_ref_traj, plot_ilqr_iter, ego_size);
-% end
-% plot_results(X_opt, U_opt, x_ref_traj, dt, scenario_id, constraints);
-

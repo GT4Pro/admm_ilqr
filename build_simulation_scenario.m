@@ -16,7 +16,7 @@ function [scenario, constraints, x0] = build_simulation_scenario(dt, N)
     % --- 2. 自车初始状态 ---
     % 位于中车道，速度 10/s
     % x0 = [x; y; theta; v]
-    x0 = [0.0; 0.0; 0.0; 10.0];
+    x0 = [0.0; 0.0; 0.0; 8.0];
     
     % --- 3. 障碍物生成 (混合动静态) ---
     % 定义障碍物结构: x, y, length, width, theta, vx, vy
@@ -24,7 +24,7 @@ function [scenario, constraints, x0] = build_simulation_scenario(dt, N)
     
     % Obs 1: 中车道前方慢车 (迫使减速或变道)
     % 位置: x=40, y=0, v=5 m/s (比自车慢)
-    obs1 = struct('x', 40.0, 'y', 0.0, 'length', 4.5, 'width', 2.0, 'theta', 0.0, 'vx', 5.0, 'vy', 0.0);
+    obs1 = struct('x', 20.0, 'y', 0.0, 'length', 4.5, 'width', 2.0, 'theta', 0.0, 'vx', 3.0, 'vy', 0.0);
     
     % Obs 2: 左车道并行或后方快速来车 (封锁左侧变道，测试博弈/让行)
     % 位置: x=0, y=4, v=10 m/s (并排)
@@ -32,9 +32,9 @@ function [scenario, constraints, x0] = build_simulation_scenario(dt, N)
     
     % Obs 3: 右车道前方很远的静态障碍 (或者是慢车)
     % 位置: x=80, y=-4, v=0 m/s
-    obs3 = struct('x', 80.0, 'y', -4.0, 'length', 4.5, 'width', 2.0, 'theta', 0.0, 'vx', 0.0, 'vy', 0.0);
+    obs3 = struct('x', 60.0, 'y', -4.0, 'length', 4.5, 'width', 2.0, 'theta', 0.0, 'vx', 0.0, 'vy', 0.0);
     
-    raw_obs_list = [obs1];
+    raw_obs_list = [obs1, obs2, obs3];
     
     % 自车尺寸 (用于膨胀障碍物)
     ego_size.length = 4.5;
@@ -44,7 +44,7 @@ function [scenario, constraints, x0] = build_simulation_scenario(dt, N)
     constraints.obstacles = generate_obstacles(raw_obs_list, ego_size, dt, N);
     
     % --- 4. 物理约束 ---
-    constraints.u_min = [-3.0; -0.5]; % [acc_min; steer_min]
+    constraints.u_min = [-2.0; -0.5]; % [acc_min; steer_min]
     constraints.u_max = [ 2.0;  0.5]; % [acc_max; steer_max]
     
     % 场景元数据
