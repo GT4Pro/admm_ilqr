@@ -28,7 +28,7 @@ function [scenario, constraints, x0] = build_simulation_scenario(dt, N)
     
     % Obs 2: 左车道并行或后方快速来车 (封锁左侧变道，测试博弈/让行)
     % 位置: x=0, y=4, v=10 m/s (并排)
-    obs2 = struct('x', 0.0, 'y', 4.0, 'length', 4.5, 'width', 2.0, 'theta', 0.0, 'vx', 10.0, 'vy', 0.0);
+    obs2 = struct('x', 10.0, 'y', 4.0, 'length', 4.5, 'width', 2.0, 'theta', 0.0, 'vx', 8.0, 'vy', 0.0);
     
     % Obs 3: 右车道前方很远的静态障碍 (或者是慢车)
     % 位置: x=80, y=-4, v=0 m/s
