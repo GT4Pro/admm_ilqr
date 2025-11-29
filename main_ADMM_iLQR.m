@@ -54,7 +54,6 @@ fprintf('Generated %d candidate trajectories.\n', length(candidates));
 results = struct();
 tic;
 parfor i = 1:length(candidates) % 开启并行
-    % for i = 1:length(candidates) % 调试时用 for
     fprintf('Optimizing Candidate %d: %s (Target V=%.2f)\n', ...
         candidates(i).id, candidates(i).name, candidates(i).v_target);
     [X_opt, U_opt, debug_info] = run_admm_ilqr(x0, candidates(i), constraints, dt, L, weights, options);

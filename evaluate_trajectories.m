@@ -84,9 +84,9 @@ function [best_idx, best_cost, debug_scores] = evaluate_trajectories(results, ob
 
         % D. 一致性代价 (Consistency)
         J_consistency = 0;
-        if last_best_id ~= -1 && cand.id ~= last_best_id
-            J_consistency = eval_weights.w_consistency;
-        end
+        % if last_best_id ~= -1 && cand.id ~= last_best_id
+        %     J_consistency = eval_weights.w_consistency;
+        % end
 
         % --- 3. 总分汇总 ---
         total_score = eval_weights.w_safety * J_safety + ...
