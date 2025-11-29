@@ -93,8 +93,9 @@ for offset = search_offsets
         
         if v_lead > 1.0
             % --- B1: 前车在动 -> 速度匹配 (Target Velocity) ---
-            % 目标: 达到前车速度
-            P_follow = target_velocity_solver(v0, a0, v_lead, limits);
+            % 目标: 前车速度和目标车速取小值
+            target_v = min(v_lead, v_desired);
+            P_follow = target_velocity_solver(v0, a0, target_v, limits);
             % plot_target_velocity_result(P_follow, v0, a0, p0_x, limits, N*dt);
             % close all;
             
@@ -114,7 +115,7 @@ for offset = search_offsets
             % 如果最终位置 p > p_lead - safe_dist，后续 ADMM 的 safe cost 会惩罚它。
             
             candidates = add_candidate(candidates, cand_id, ...
-                [lat_action, '_Follow_V'], traj_follow, acc_follow, v_lead);
+                [lat_action, '_Follow_V'], traj_follow, acc_follow, target_v);
             cand_id = cand_id + 1;
             
         else

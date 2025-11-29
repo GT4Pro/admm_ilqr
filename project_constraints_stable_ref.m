@@ -224,7 +224,21 @@ for j = 1:num_obs
     end % end k loop
 end % end obs loop
 
-% 3. 应用合力
-z_x = y_x + total_shift;
+% 3. 应用合力并执行道路边界截断 (Strategy B)
+
+% 先应用避障推力
+z_x_temp = y_x + total_shift;
+
+% 再执行硬截断
+if isfield(constraints, 'road_bounds') && ~isempty(constraints.road_bounds)
+    y_min = constraints.road_bounds(1);
+    y_max = constraints.road_bounds(2);
+    
+    % 对 Y 轴 (第2行) 进行 Clamp
+    % 逻辑: max(y_min, min(y_max, val))
+    z_x_temp(2, :) = max(y_min, min(y_max, z_x_temp(2, :)));
+end
+
+z_x = z_x_temp;
 
 end

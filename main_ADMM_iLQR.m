@@ -114,3 +114,10 @@ else
     warning('EMERGENCY: No valid trajectory found! Triggering AEB.');
     % 触发紧急制动逻辑 (AEB)
 end
+
+% 可视化
+if best_idx ~= -1
+    plot_results_multimodal(results, best_idx, constraints, scenario, dt);
+else
+    warning('No valid trajectory to plot.');
+end
