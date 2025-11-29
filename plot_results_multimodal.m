@@ -20,7 +20,7 @@ function plot_results_multimodal(results, best_idx, constraints, scenario, dt)
     t_u_vec = 0:dt:(N_steps-2)*dt; 
 
     % =========================================================
-    % Subplot 1: 全局轨迹图 (X-Y Plane) - 左侧大图
+    % Subplot 1: 全局轨迹图 (X-Y Plane)
     % =========================================================
     subplot(2, 2, [1, 2]); hold on; box on; 
     % axis equal 非常重要，保证真实比例
@@ -64,7 +64,7 @@ function plot_results_multimodal(results, best_idx, constraints, scenario, dt)
             obs = constraints.obstacles(i);
             % A. 预测轨迹
             if isfield(obs, 'prediction') && ~isempty(obs.prediction)
-                plot(obs.prediction(1, :), obs.prediction(2, :), 'r:', 'LineWidth', 1.0, 'HandleVisibility', 'off');
+                plot(obs.prediction(1, :), obs.prediction(2, :), 'r:', 'LineWidth', 1.5, 'HandleVisibility', 'off');
             end
             % B. 当前时刻障碍物
             scale_x = obs.a * circle_x; scale_y = obs.b * circle_y;
@@ -120,10 +120,10 @@ legend_handles = [];
     if exist('h_best', 'var'), legend_handles(end+1) = h_best; legend_names{end+1} = 'Selected'; end
     if ~isempty(h_cand), legend_handles(end+1) = h_cand(1); legend_names{end+1} = 'Candidates'; end
     legend(legend_handles, legend_names, 'Location', 'northeast');
-    grid on;
+    % grid on;
 
     % =========================================================
-    % Subplot 2: 速度曲线 (Velocity) - 右上图
+    % Subplot 2: 速度曲线 (Velocity)
     % =========================================================
     subplot(2, 2, 3); hold on; grid on;
     title('Velocity Profile', 'FontSize', 11);
@@ -141,11 +141,11 @@ legend_handles = [];
         end
     end
     if isfield(scenario, 'v_desired')
-        yline(scenario.v_desired, 'k--', 'Limit', 'HandleVisibility','off');
+        yline(scenario.v_desired, 'k--', 'Target', 'HandleVisibility','off');
     end
 
     % =========================================================
-    % Subplot 3: 加速度曲线 (Acceleration) - 右下图
+    % Subplot 3: 加速度曲线 (Acceleration)
     % =========================================================
     subplot(2, 2, 4); hold on; grid on;
     title('Acceleration Profile', 'FontSize', 11);
