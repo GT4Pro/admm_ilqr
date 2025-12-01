@@ -1,4 +1,4 @@
-function [best_idx, best_cost, debug_scores] = evaluate_trajectories(results, obstacles, last_best_id, scenario_params, eval_weights)
+function [best_idx, best_cost, debug_scores] = evaluate_trajectories(results, obstacles, last_best_target_lane_id, scenario_params, eval_weights)
 % EVALUATE_TRAJECTORIES 轨迹评分与择优模块
 %
 % 逻辑:
@@ -8,7 +8,7 @@ function [best_idx, best_cost, debug_scores] = evaluate_trajectories(results, ob
 % 输入:
 %   results: 结构体数组, 包含 .X, .U, .valid, .cand
 %   obstacles: 障碍物结构体 (含 .prediction)
-%   last_best_id: 上一帧选中的 candidate id (用于一致性奖励)
+%   last_best_target_lane_id: 上一帧选中的目标车道ID (用于一致性奖励)
 %   scenario_params: 含 .v_desired (全局期望速度)
 %   eval_weights: 权重结构体
 %
@@ -84,9 +84,11 @@ function [best_idx, best_cost, debug_scores] = evaluate_trajectories(results, ob
 
         % D. 一致性代价 (Consistency)
         J_consistency = 0;
-        % if last_best_id ~= -1 && cand.id ~= last_best_id
-        %     J_consistency = eval_weights.w_consistency;
-        % end
+        if last_best_target_lane_id ~= -1
+            if cand.target_lane_id ~= last_best_target_lane_id
+                J_consistency = eval_weights.w_consistency;
+            end
+        end
 
         % --- 3. 总分汇总 ---
         total_score = eval_weights.w_safety * J_safety + ...

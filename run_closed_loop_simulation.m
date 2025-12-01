@@ -6,7 +6,7 @@ clear; clc; close all;
 % ==========================================
 % 1. 仿真配置 (Simulation Config)
 % ==========================================
-T_sim = 60.0;       % 总仿真时长 (s) -> 增加时长以测试无限流
+T_sim = 50.0;       % 总仿真时长 (s) -> 增加时长以测试无限流
 dt = 0.1;           % 仿真步长 (s)
 N_steps = floor(T_sim / dt);
 
@@ -30,11 +30,11 @@ planner_params.weights.r_delta_steer = 10.0;
 % 评估权重
 planner_params.eval_weights.w_safety      = 10.0;
 planner_params.eval_weights.w_progress    = 1.0;
-planner_params.eval_weights.w_ref_vel     = 0.5;
+planner_params.eval_weights.w_ref_vel     = 2.0;
 planner_params.eval_weights.w_acc         = 0.1;
 planner_params.eval_weights.w_steer       = 0.1;
-planner_params.eval_weights.w_jerk        = 0.5;
-planner_params.eval_weights.w_consistency = 2.0;
+planner_params.eval_weights.w_jerk        = 0.1;
+planner_params.eval_weights.w_consistency = 20.0;
 
 % 求解器选项
 planner_params.options.max_admm_iter = 10;
@@ -96,8 +96,9 @@ for k = 1:N_steps
     
     % 打印状态
     if mod(k, 10) == 0
-        fprintf('Step %d/%d (%.1fs): X=%.1f, V=%.1f, Obs=%d, Action=%s\n', ...
-            k, N_steps, sim_time, x_curr(1), x_curr(4), length(raw_obs_list), plan_info.best_cand_name);
+        fprintf('Step %d/%d (%.1fs): X=%.1f, V=%.1f, Obs=%d, Action=%s, Lane_id=%d\n', ...
+            k, N_steps, sim_time, x_curr(1), x_curr(4), length(raw_obs_list), plan_info.best_cand_name, ...
+             plan_info.best_target_lane_id);
     end
     
     waitbar(k/N_steps, h_wait, sprintf('Time: %.1fs, Obs: %d', sim_time, length(raw_obs_list)));

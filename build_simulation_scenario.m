@@ -46,5 +46,5 @@ function [scenario, constraints, x0, raw_obs_list] = build_simulation_scenario(d
     constraints.u_max = [ 2.0;  0.5]; 
     
     % 场景元数据
-    scenario.v_desired = 15.0; 
+    scenario.v_desired = 20.0; 
 end

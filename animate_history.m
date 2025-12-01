@@ -172,7 +172,7 @@ function draw_road_network(ax, scenario)
     width = 4.0;
     if isfield(scenario, 'lane_width'), width = scenario.lane_width; end
     
-    x_range = [-100, 1000]; % 假设很长的路
+    x_range = [-100, 2000]; % 假设很长的路
     
     % 道路边界
     y_min = min(centers) - width/2;

@@ -19,7 +19,7 @@ function obs_list = update_traffic_manager(obs_list, ego_state, scenario)
     end
     
     % --- 2. Spawn (生成) ---
-    target_num = 5;
+    target_num = 2 + randi(2); % 2-4 辆车
     current_num = length(obs_list);
     
     % 防止死循环的安全计数器
@@ -46,11 +46,11 @@ function obs_list = update_traffic_manager(obs_list, ego_state, scenario)
         
         % 速度: [6, 12] m/s
         if lane_idx == find(scenario.lane_centers == 0) % 中车道中等
-            cand_v = 6 + rand() * 8.0; 
+            cand_v = 9 + rand() * 5.0; 
         elseif lane_idx == find(scenario.lane_centers == -4) % 右车道稍慢
-            cand_v = 2 + rand() * 8.0; 
+            cand_v = 4 + rand() * 5.0; 
         elseif lane_idx == find(scenario.lane_centers == 4) % 左车道稍快
-            cand_v = 10 + rand() * 8.0; 
+            cand_v = 12 + rand() * 5.0; 
         else
             cand_v = 4 + rand() * 8.0;
         end

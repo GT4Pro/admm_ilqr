@@ -75,7 +75,7 @@ debug_info.U_history = {};
 
 target_dot_sign = zeros(1, length(constraints.obstacles));
 
-fprintf('Starting ADMM-iLQR...\n');
+% fprintf('Starting ADMM-iLQR...\n');
 
 % ==========================================
 % 2. ADMM 主循环 (Algorithm 1, Line 3)
@@ -156,10 +156,10 @@ for iter_admm = 1:options.max_admm_iter
     debug_info.X_history{end+1} = X_hist_ilqr;
     debug_info.U_history{end+1} = U_hist_ilqr;
 
-    fprintf('ADMM Iter %2d: Cost = %.4e, Residual = %.4e\n', iter_admm, ilqr_cost, total_res);
+    % fprintf('ADMM Iter %2d: Cost = %.4e, Residual = %.4e\n', iter_admm, ilqr_cost, total_res);
 
     if total_res < options.tol_admm
-        fprintf('ADMM Converged!\n');
+        % fprintf('ADMM Converged!\n');
         break;
     end
 end
