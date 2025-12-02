@@ -34,11 +34,12 @@ function obs_list = update_traffic_manager(obs_list, ego_state, scenario)
         lane_idx = randi(length(scenario.lane_centers));
         cand_y = scenario.lane_centers(lane_idx);
         % 增加一点点横向噪声 (+- 0.2m)，显得更真实
-        cand_y = cand_y + (rand() - 0.5) * 0.4;
+        % cand_y = cand_y + (rand() - 0.5) * 0.4;
+        cand_y = cand_y + (rand() - 0.5) * 1.6;  % +-0.8m 的横向偏移
         
         % 纵向位置: 全局范围内随机
         % cand_x = ego_x + range_min + rand() * (range_max - range_min);
-        cand_x = ego_x + rand() * (range_max - 60); % 更偏前方一些
+        cand_x = ego_x + 70 + rand() * (range_max - 70); % 更偏前方一些
         
         % 尺寸
         cand_len = 4.0 + rand() * 6.0; % [4.0, 10.0]
@@ -53,6 +54,10 @@ function obs_list = update_traffic_manager(obs_list, ego_state, scenario)
             cand_v = 12 + rand() * 5.0; 
         else
             cand_v = 4 + rand() * 8.0;
+        end
+        % 障碍物的速度有30%的概率为0 (静止)
+        if rand() < 0.3
+            cand_v = 0.0;
         end
         
         % 构造候选

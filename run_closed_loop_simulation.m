@@ -6,13 +6,13 @@ clear; clc; close all;
 % ==========================================
 % 1. 仿真配置 (Simulation Config)
 % ==========================================
-T_sim = 50.0;       % 总仿真时长 (s) -> 增加时长以测试无限流
+T_sim = 60.0;       % 总仿真时长 (s) -> 增加时长以测试无限流
 dt = 0.1;           % 仿真步长 (s)
 N_steps = floor(T_sim / dt);
 
 % 规划器参数
 planner_params.dt = dt;
-planner_params.N = 80;  % 预测时域步数 (8.0s)
+planner_params.N = 60;  % 预测时域步数 (8.0s)
 planner_params.L = 3.0; % 轴距
 
 % 权重配置 (与 main_ADMM_iLQR.m 保持一致)
@@ -28,13 +28,14 @@ planner_params.weights.r_delta_acc = 10.0;
 planner_params.weights.r_delta_steer = 10.0;
 
 % 评估权重
-planner_params.eval_weights.w_safety      = 10.0;
-planner_params.eval_weights.w_progress    = 1.0;
-planner_params.eval_weights.w_ref_vel     = 2.0;
+planner_params.eval_weights.w_safety      = 2.0;
+planner_params.eval_weights.w_progress    = 10.0;
+planner_params.eval_weights.w_ref_vel     = 0.5;
 planner_params.eval_weights.w_acc         = 0.1;
-planner_params.eval_weights.w_steer       = 0.1;
-planner_params.eval_weights.w_jerk        = 0.1;
-planner_params.eval_weights.w_consistency = 20.0;
+planner_params.eval_weights.w_steer       = 100.0;
+planner_params.eval_weights.w_jerk_lon    = 0.1;
+planner_params.eval_weights.w_jerk_lat    = 100.0;
+planner_params.eval_weights.w_consistency = 500.0;
 
 % 求解器选项
 planner_params.options.max_admm_iter = 10;

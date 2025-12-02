@@ -11,7 +11,7 @@ function [scenario, constraints, x0, raw_obs_list] = build_simulation_scenario(d
     
     % --- 2. 自车初始状态 ---
     % 位于中车道，速度 10/s
-    x0 = [0.0; 0.0; 0.0; 8.0];
+    x0 = [0.0; 0.0; 0.0; 10.0];
     
     % 自车尺寸
     ego_size.length = 4.5;

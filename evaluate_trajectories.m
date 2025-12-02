@@ -80,7 +80,8 @@ function [best_idx, best_cost, debug_scores] = evaluate_trajectories(results, ob
         
         J_comfort = eval_weights.w_acc * acc_sq + ...
                     eval_weights.w_steer * steer_sq + ...
-                    eval_weights.w_jerk * (jerk_lon + jerk_lat);
+                    eval_weights.w_jerk_lon * jerk_lon + ...
+                    eval_weights.w_jerk_lat * jerk_lat;
 
         % D. 一致性代价 (Consistency)
         J_consistency = 0;
@@ -96,7 +97,7 @@ function [best_idx, best_cost, debug_scores] = evaluate_trajectories(results, ob
                       J_comfort + ...
                       J_consistency;
 
-        record_debug(i, true, J_safety, J_progress, J_comfort, J_consistency, total_score);
+        debug_scores = record_debug(i, true, J_safety, J_progress, J_comfort, J_consistency, total_score, debug_scores);
 
         % 更新最优
         if total_score < best_cost
@@ -106,7 +107,7 @@ function [best_idx, best_cost, debug_scores] = evaluate_trajectories(results, ob
     end
     
     % --- 内部辅助函数: 记录调试信息 ---
-    function record_debug(id, valid, s, p, c, con, tot)
+    function debug_scores = record_debug(id, valid, s, p, c, con, tot, debug_scores)
         debug_scores(id).id = id;
         debug_scores(id).valid = valid;
         debug_scores(id).J_safe = s;
